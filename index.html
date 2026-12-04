@@ -3,12 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi Perfil</title>
+  <title>AK-47</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
+      /* =====================================================================
+         FONDO: Aquí puedes cambiar el fondo por tu GIF.
+         Ejemplo con archivo local:
+         background: url("fondo.gif") center / cover no-repeat fixed;
+         ===================================================================== */
       background: radial-gradient(circle at 50% 20%, #15151a 0%, #070709 75%);
       color: #f3f4f6;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -26,7 +31,6 @@
       pointer-events: none;
     }
 
-    /* Cortina inicial para que el navegador permita reproducir música al entrar */
     #enter-screen {
       position: fixed;
       inset: 0;
@@ -75,7 +79,7 @@
     }
 
     .nick {
-      font-size: 1.6rem;
+      font-size: 1.65rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
@@ -83,7 +87,8 @@
 
     .subtext {
       font-size: 0.9rem;
-      color: #9ca3af;
+      color: #d1d5db;
+      letter-spacing: 0.05em;
     }
 
     .presence-box {
@@ -120,7 +125,7 @@
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: #ef4444; /* rojo estilo no molestar */
+      background: #ef4444;
       border: 2px solid #141419;
     }
 
@@ -160,23 +165,24 @@
 
     .links {
       display: flex;
-      gap: 16px;
+      gap: 14px;
       margin-top: 4px;
     }
 
     .links a {
       color: #e5e7eb;
       text-decoration: none;
-      font-size: 0.9rem;
-      padding: 6px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 8px 16px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       transition: transform 0.15s ease, background 0.15s ease;
     }
     .links a:hover {
       transform: translateY(-2px);
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .views {
@@ -190,6 +196,15 @@
       align-items: center;
       gap: 6px;
     }
+
+    #yt-hidden-player {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      left: -9999px;
+    }
   </style>
 </head>
 <body>
@@ -200,10 +215,10 @@
   </div>
 
   <main class="card-profile">
-    <!-- Cambia src por tu imagen o URL -->
-    <img class="avatar" src="https://via.placeholder.com/160" alt="Avatar" />
-    <div class="nick">TU NICK</div>
-    <div class="subtext">505 • tu bio corta aquí</div>
+    <!-- Cambia src por tu imagen o sube avatar.jpg a GitHub y pon src="avatar.jpg" -->
+    <img class="avatar" src="https://via.placeholder.com/160" alt="Avatar AK47P" />
+    <div class="nick">AK47P</div>
+    <div class="subtext">AK47 PALESTINA</div>
 
     <section class="presence-box">
       <div class="presence-avatar-wrap">
@@ -211,17 +226,15 @@
         <span class="status-dot"></span>
       </div>
       <div class="presence-info">
-        <div class="presence-title">nombre de estado / canción</div>
-        <div class="presence-desc">escuchando tu música personalizada</div>
+        <div class="presence-title">AK47P</div>
+        <div class="presence-desc">gK0TxdfOgYQ • música activa</div>
       </div>
       <button class="music-btn" id="music-toggle" onclick="toggleMusic()">Pausar</button>
     </section>
 
     <nav class="links">
-      <!-- Pon tus enlaces reales -->
-      <a href="https://discord.com" target="_blank" rel="noopener">Discord</a>
-      <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://youtube.com" target="_blank" rel="noopener">YouTube</a>
+      <a href="https://namemc.com/profile/AK47P.1" target="_blank" rel="noopener">NameMC</a>
+      <a href="https://discord.gg/jVCWzVE9rH" target="_blank" rel="noopener">Discord</a>
     </nav>
   </main>
 
@@ -230,35 +243,62 @@
     <span id="view-count">0</span>
   </div>
 
-  <!-- Coloca tu archivo song.mp3 en la misma carpeta que index.html -->
+  <!-- Respaldo local por si subes song.mp3 al repositorio -->
   <audio id="bgm" src="song.mp3" loop preload="auto"></audio>
 
+  <!-- Reproductor oculto para el video gK0TxdfOgYQ -->
+  <iframe
+    id="yt-hidden-player"
+    src="https://www.youtube.com/embed/gK0TxdfOgYQ?enablejsapi=1&loop=1&playlist=gK0TxdfOgYQ"
+    allow="autoplay; encrypted-media"
+  ></iframe>
+
   <script>
-    const audio = document.getElementById("bgm");
+    const ytFrame = document.getElementById("yt-hidden-player");
+    const fallbackAudio = document.getElementById("bgm");
     const btn = document.getElementById("music-toggle");
+    let isPlaying = false;
+
+    function sendYtCommand(func) {
+      if (!ytFrame || !ytFrame.contentWindow) return;
+      ytFrame.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func, args: [] }),
+        "*"
+      );
+    }
+
+    function playMedia() {
+      sendYtCommand("playVideo");
+      fallbackAudio.play().catch(() => {});
+      isPlaying = true;
+      btn.textContent = "Pausar";
+    }
+
+    function pauseMedia() {
+      sendYtCommand("pauseVideo");
+      fallbackAudio.pause();
+      isPlaying = false;
+      btn.textContent = "Play";
+    }
 
     function enterSite() {
       document.getElementById("enter-screen").classList.add("hidden");
-      audio.play().catch(() => {});
+      playMedia();
     }
 
     function toggleMusic() {
-      if (audio.paused) {
-        audio.play().catch(() => {});
-        btn.textContent = "Pausar";
+      if (isPlaying) {
+        pauseMedia();
       } else {
-        audio.pause();
-        btn.textContent = "Play";
+        playMedia();
       }
     }
 
-    // Contador simple local (para contador global real se usa un servicio externo o backend)
     const viewsKey = "biolink_local_views";
     const currentViews = Number(localStorage.getItem(viewsKey) || "140") + 1;
     localStorage.setItem(viewsKey, String(currentViews));
     document.getElementById("view-count").textContent = currentViews;
 
-    // Fondo de partículas
     const canvas = document.getElementById("stars");
     const ctx = canvas.getContext("2d");
     let stars = [];
