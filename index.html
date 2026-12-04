@@ -9,12 +9,8 @@
 
     body {
       min-height: 100vh;
-      /* =====================================================================
-         FONDO: Aquí puedes cambiar el fondo por tu GIF.
-         Ejemplo con archivo local:
-         background: url("fondo.gif") center / cover no-repeat fixed;
-         ===================================================================== */
-      background: radial-gradient(circle at 50% 20%, #15151a 0%, #070709 75%);
+      /* Sube tu GIF al repositorio como fondo.gif (o cambia el nombre aquí) */
+      background: url("fondo.gif") center / cover no-repeat fixed;
       color: #f3f4f6;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
@@ -24,9 +20,12 @@
       position: relative;
     }
 
-    canvas#stars {
+    /* Capa oscura suave para que el texto y los botones se lean bien sobre el GIF */
+    body::before {
+      content: "";
       position: fixed;
       inset: 0;
+      background: rgba(5, 5, 8, 0.48);
       z-index: 0;
       pointer-events: none;
     }
@@ -74,21 +73,22 @@
       height: 104px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 0 28px rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.65);
     }
 
     .nick {
       font-size: 1.65rem;
       font-weight: 800;
       letter-spacing: 0.08em;
-      text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85);
     }
 
     .subtext {
       font-size: 0.9rem;
-      color: #d1d5db;
+      color: #e5e7eb;
       letter-spacing: 0.05em;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
     }
 
     .links {
@@ -98,19 +98,20 @@
     }
 
     .links a {
-      color: #e5e7eb;
+      color: #f9fafb;
       text-decoration: none;
       font-size: 0.92rem;
       font-weight: 600;
       padding: 8px 16px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 15, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
       transition: transform 0.15s ease, background 0.15s ease;
     }
     .links a:hover {
       transform: translateY(-2px);
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.18);
     }
 
     .views {
@@ -119,7 +120,8 @@
       bottom: 18px;
       z-index: 10;
       font-size: 0.82rem;
-      color: #9ca3af;
+      color: #d1d5db;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -136,15 +138,13 @@
   </style>
 </head>
 <body>
-  <canvas id="stars"></canvas>
-
   <div id="enter-screen" onclick="enterSite()">
     <span>haz clic para entrar</span>
   </div>
 
   <main class="card-profile">
-    <!-- Cambia src por tu imagen o sube avatar.jpg a GitHub y pon src="avatar.jpg" -->
-    <img class="avatar" src="https://via.placeholder.com/160" alt="Avatar AK47P" />
+    <!-- Sube tu foto como avatar.jpg (o .png / .gif) y ajusta src si tiene otro nombre -->
+    <img class="avatar" src="avatar.jpg" alt="Avatar AK47P" />
     <div class="nick">AK47P</div>
     <div class="subtext">AK47 PALESTINA</div>
 
@@ -189,42 +189,6 @@
     const currentViews = Number(localStorage.getItem(viewsKey) || "140") + 1;
     localStorage.setItem(viewsKey, String(currentViews));
     document.getElementById("view-count").textContent = currentViews;
-
-    const canvas = document.getElementById("stars");
-    const ctx = canvas.getContext("2d");
-    let stars = [];
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      stars = Array.from({ length: 90 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 1.6 + 0.4,
-        vy: Math.random() * 0.35 + 0.1,
-        a: Math.random() * 0.7 + 0.2
-      }));
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const s of stars) {
-        s.y += s.vy;
-        if (s.y > canvas.height) {
-          s.y = 0;
-          s.x = Math.random() * canvas.width;
-        }
-        ctx.fillStyle = `rgba(255, 255, 255, ${s.a})`;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      requestAnimationFrame(draw);
-    }
-
-    window.addEventListener("resize", resize);
-    resize();
-    draw();
   </script>
 </body>
 </html>
