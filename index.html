@@ -91,82 +91,10 @@
       letter-spacing: 0.05em;
     }
 
-    .presence-box {
-      width: 100%;
-      background: rgba(20, 20, 25, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 16px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-align: left;
-      backdrop-filter: blur(8px);
-    }
-
-    .presence-avatar-wrap {
-      position: relative;
-      width: 46px;
-      height: 46px;
-      flex-shrink: 0;
-    }
-
-    .presence-avatar {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
-    .status-dot {
-      position: absolute;
-      right: -1px;
-      bottom: -1px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #ef4444;
-      border: 2px solid #141419;
-    }
-
-    .presence-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .presence-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .presence-desc {
-      font-size: 0.8rem;
-      color: #9ca3af;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .music-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #fff;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-    .music-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-    }
-
     .links {
       display: flex;
       gap: 14px;
-      margin-top: 4px;
+      margin-top: 6px;
     }
 
     .links a {
@@ -220,18 +148,6 @@
     <div class="nick">AK47P</div>
     <div class="subtext">AK47 PALESTINA</div>
 
-    <section class="presence-box">
-      <div class="presence-avatar-wrap">
-        <img class="presence-avatar" src="https://via.placeholder.com/100" alt="Estado" />
-        <span class="status-dot"></span>
-      </div>
-      <div class="presence-info">
-        <div class="presence-title">AK47P</div>
-        <div class="presence-desc">gK0TxdfOgYQ • música activa</div>
-      </div>
-      <button class="music-btn" id="music-toggle" onclick="toggleMusic()">Pausar</button>
-    </section>
-
     <nav class="links">
       <a href="https://namemc.com/profile/AK47P.1" target="_blank" rel="noopener">NameMC</a>
       <a href="https://discord.gg/jVCWzVE9rH" target="_blank" rel="noopener">Discord</a>
@@ -243,10 +159,8 @@
     <span id="view-count">0</span>
   </div>
 
-  <!-- Respaldo local por si subes song.mp3 al repositorio -->
   <audio id="bgm" src="song.mp3" loop preload="auto"></audio>
 
-  <!-- Reproductor oculto para el video gK0TxdfOgYQ -->
   <iframe
     id="yt-hidden-player"
     src="https://www.youtube.com/embed/gK0TxdfOgYQ?enablejsapi=1&loop=1&playlist=gK0TxdfOgYQ"
@@ -256,8 +170,6 @@
   <script>
     const ytFrame = document.getElementById("yt-hidden-player");
     const fallbackAudio = document.getElementById("bgm");
-    const btn = document.getElementById("music-toggle");
-    let isPlaying = false;
 
     function sendYtCommand(func) {
       if (!ytFrame || !ytFrame.contentWindow) return;
@@ -267,31 +179,10 @@
       );
     }
 
-    function playMedia() {
-      sendYtCommand("playVideo");
-      fallbackAudio.play().catch(() => {});
-      isPlaying = true;
-      btn.textContent = "Pausar";
-    }
-
-    function pauseMedia() {
-      sendYtCommand("pauseVideo");
-      fallbackAudio.pause();
-      isPlaying = false;
-      btn.textContent = "Play";
-    }
-
     function enterSite() {
       document.getElementById("enter-screen").classList.add("hidden");
-      playMedia();
-    }
-
-    function toggleMusic() {
-      if (isPlaying) {
-        pauseMedia();
-      } else {
-        playMedia();
-      }
+      sendYtCommand("playVideo");
+      fallbackAudio.play().catch(() => {});
     }
 
     const viewsKey = "biolink_local_views";
