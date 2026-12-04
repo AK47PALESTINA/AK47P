@@ -9,8 +9,7 @@
 
     body {
       min-height: 100vh;
-      /* Sube tu GIF al repositorio como fondo.gif (o cambia el nombre aquí) */
-      background: url("fondo.gif") center / cover no-repeat fixed;
+      background: #070709;
       color: #f3f4f6;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
@@ -20,13 +19,24 @@
       position: relative;
     }
 
-    /* Capa oscura suave para que el texto y los botones se lean bien sobre el GIF */
+    /* Video de fondo a pantalla completa */
+    #bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Capa oscura suave para que el texto y los botones destaquen */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       background: rgba(5, 5, 8, 0.48);
-      z-index: 0;
+      z-index: 1;
       pointer-events: none;
     }
 
@@ -35,7 +45,6 @@
       inset: 0;
       z-index: 20;
       background: rgba(6, 6, 8, 0.92);
-      backdrop-filter: blur(10px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -104,9 +113,8 @@
       font-weight: 600;
       padding: 8px 16px;
       border-radius: 10px;
-      background: rgba(15, 15, 20, 0.72);
+      background: rgba(15, 15, 20, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(6px);
       transition: transform 0.15s ease, background 0.15s ease;
     }
     .links a:hover {
@@ -138,12 +146,16 @@
   </style>
 </head>
 <body>
+  <!-- Sube tu video como fondo.mp4 al repositorio (o cambia el src por el nombre exacto) -->
+  <video id="bg-video" autoplay loop muted playsinline>
+    <source src="fondo.mp4" type="video/mp4" />
+  </video>
+
   <div id="enter-screen" onclick="enterSite()">
     <span>haz clic para entrar</span>
   </div>
 
   <main class="card-profile">
-    <!-- Sube tu foto como avatar.jpg (o .png / .gif) y ajusta src si tiene otro nombre -->
     <img class="avatar" src="avatar.jpg" alt="Avatar AK47P" />
     <div class="nick">AK47P</div>
     <div class="subtext">AK47 PALESTINA</div>
@@ -168,6 +180,7 @@
   ></iframe>
 
   <script>
+    const bgVideo = document.getElementById("bg-video");
     const ytFrame = document.getElementById("yt-hidden-player");
     const fallbackAudio = document.getElementById("bgm");
 
@@ -181,6 +194,9 @@
 
     function enterSite() {
       document.getElementById("enter-screen").classList.add("hidden");
+      if (bgVideo) {
+        bgVideo.play().catch(() => {});
+      }
       sendYtCommand("playVideo");
       fallbackAudio.play().catch(() => {});
     }
