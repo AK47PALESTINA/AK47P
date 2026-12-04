@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Perfil</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 20%, #15151a 0%, #070709 75%);
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas#stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Cortina inicial para que el navegador permita reproducir música al entrar */
+    #enter-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(6, 6, 8, 0.92);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: opacity 0.35s ease;
+    }
+    #enter-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #enter-screen span {
+      font-size: 0.95rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #d1d5db;
+    }
+
+    .card-profile {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.08);
+    }
+
+    .nick {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+    }
+
+    .subtext {
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+
+    .presence-box {
+      width: 100%;
+      background: rgba(20, 20, 25, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      backdrop-filter: blur(8px);
+    }
+
+    .presence-avatar-wrap {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+    }
+
+    .presence-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .status-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ef4444; /* rojo estilo no molestar */
+      border: 2px solid #141419;
+    }
+
+    .presence-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .presence-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .presence-desc {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .music-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .links {
+      display: flex;
+      gap: 16px;
+      margin-top: 4px;
+    }
+
+    .links a {
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .links a:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .views {
+      position: fixed;
+      left: 22px;
+      bottom: 18px;
+      z-index: 10;
+      font-size: 0.82rem;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+
+  <div id="enter-screen" onclick="enterSite()">
+    <span>haz clic para entrar</span>
+  </div>
+
+  <main class="card-profile">
+    <!-- Cambia src por tu imagen o URL -->
+    <img class="avatar" src="https://via.placeholder.com/160" alt="Avatar" />
+    <div class="nick">TU NICK</div>
+    <div class="subtext">505 • tu bio corta aquí</div>
+
+    <section class="presence-box">
+      <div class="presence-avatar-wrap">
+        <img class="presence-avatar" src="https://via.placeholder.com/100" alt="Estado" />
+        <span class="status-dot"></span>
+      </div>
+      <div class="presence-info">
+        <div class="presence-title">nombre de estado / canción</div>
+        <div class="presence-desc">escuchando tu música personalizada</div>
+      </div>
+      <button class="music-btn" id="music-toggle" onclick="toggleMusic()">Pausar</button>
+    </section>
+
+    <nav class="links">
+      <!-- Pon tus enlaces reales -->
+      <a href="https://discord.com" target="_blank" rel="noopener">Discord</a>
+      <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://youtube.com" target="_blank" rel="noopener">YouTube</a>
+    </nav>
+  </main>
+
+  <div class="views">
+    <span>👁</span>
+    <span id="view-count">0</span>
+  </div>
+
+  <!-- Coloca tu archivo song.mp3 en la misma carpeta que index.html -->
+  <audio id="bgm" src="song.mp3" loop preload="auto"></audio>
+
+  <script>
+    const audio = document.getElementById("bgm");
+    const btn = document.getElementById("music-toggle");
+
+    function enterSite() {
+      document.getElementById("enter-screen").classList.add("hidden");
+      audio.play().catch(() => {});
+    }
+
+    function toggleMusic() {
+      if (audio.paused) {
+        audio.play().catch(() => {});
+        btn.textContent = "Pausar";
+      } else {
+        audio.pause();
+        btn.textContent = "Play";
+      }
+    }
+
+    // Contador simple local (para contador global real se usa un servicio externo o backend)
+    const viewsKey = "biolink_local_views";
+    const currentViews = Number(localStorage.getItem(viewsKey) || "140") + 1;
+    localStorage.setItem(viewsKey, String(currentViews));
+    document.getElementById("view-count").textContent = currentViews;
+
+    // Fondo de partículas
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        vy: Math.random() * 0.35 + 0.1,
+        a: Math.random() * 0.7 + 0.2
+      }));
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of stars) {
+        s.y += s.vy;
+        if (s.y > canvas.height) {
+          s.y = 0;
+          s.x = Math.random() * canvas.width;
+        }
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    draw();
+  </script>
+</body>
+</html>
